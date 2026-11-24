@@ -1,29 +1,42 @@
 # 🏎️ AutoDRIVE Multi-Agent Autonomous Racing System (ROS 2 Humble)
 
-![ROS 2 Humble](https://img.shields.io/badge/ROS_2-HUMBLE-1e293b?style=for-the-badge&logo=ros&logoColor=white&labelColor=0f172a)
-![Python 3.10](https://img.shields.io/badge/PYTHON-3.10-2563eb?style=for-the-badge&logo=python&logoColor=white&labelColor=1e293b)
-![Unity Engine](https://img.shields.io/badge/SIMULATOR-UNITY_3D-000000?style=for-the-badge&logo=unity&logoColor=white&labelColor=1e293b)
-![Status](https://img.shields.io/badge/STATUS-PRODUCTION_READY-16a34a?style=for-the-badge&labelColor=1e293b)
+[![ROS 2 Humble](https://img.shields.io/badge/ROS_2-HUMBLE-1e293b?style=for-the-badge&logo=ros&logoColor=white&labelColor=0f172a)](https://docs.ros.org/en/humble/)
+[![Python 3.10](https://img.shields.io/badge/PYTHON-3.10-2563eb?style=for-the-badge&logo=python&logoColor=white&labelColor=1e293b)](https://www.python.org/)
+[![Unity Engine](https://img.shields.io/badge/SIMULATOR-UNITY_3D-000000?style=for-the-badge&logo=unity&logoColor=white&labelColor=1e293b)](https://autodrive-ecosystem.github.io/)
+[![License](https://img.shields.io/badge/LICENSE-MIT%20%2F%20BSD-16a34a?style=for-the-badge&labelColor=1e293b)](LICENSE)
+[![Status](https://img.shields.io/badge/STATUS-PRODUCTION_READY-16a34a?style=for-the-badge&labelColor=1e293b)]()
 
-A complete, high-performance **multi-agent autonomous racing stack** for the **AutoDRIVE Simulator** (Unity 3D Engine) built on **ROS 2 Humble**. 
+A complete, high-performance **multi-agent autonomous racing stack** for the **AutoDRIVE Simulator** (Unity 3D Engine) built on **ROS 2 Humble**.
 
 Both physical 1/10-scale vehicles operate in the exact same 3D environment, competing along a mathematically optimized global minimum-curvature racing line with speed-adaptive Pure Pursuit controllers and active vehicle-to-vehicle (V2V) headway safety.
 
 ---
 
-## ⚡ Quick Start (1 Command)
+## ⚡ 1-Command Automated Quick Start
 
+### 1. Clone & Automated Install
 ```bash
-# 1. Clone workspace
-git clone <YOUR_AUTODRIVE_REPO_URL> autodrive_ws
+# Clone the repository
+git clone https://github.com/Bishal-yeti/AutoDRIVE_MultiAgent.git autodrive_ws
 cd autodrive_ws
 
-# 2. Build the workspace
-source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID=7
-colcon build --symlink-install
+# Run the 1-click automated installer
+chmod +x install.sh
+./install.sh
+```
 
-# 3. Launch both vehicles and the simulator together:
+`install.sh` automatically:
+- Checks system dependencies and ROS 2 Humble.
+- Creates a virtual environment with strictly pinned dependencies (`numpy==1.26.4`, `python-socketio==4.2.0`, `UnityPy`, etc.).
+- Compiles the entire ROS 2 workspace (`colcon build --symlink-install`).
+- Auto-detects the AutoDRIVE Simulator and configures the dual-car physics scene.
+
+### 2. Launch Multi-Agent Racing
+```bash
+# Activate environment
+source env.sh
+
+# Launch both cars and the simulator together:
 ./run_multiagent.sh race
 ```
 
@@ -34,7 +47,44 @@ To stop all nodes and the simulator at any time:
 
 ---
 
-## 🌟 Key Highlights
+## 🎮 Command Reference (`./run_multiagent.sh`)
+
+| Command | Action | Description |
+| :--- | :--- | :--- |
+| `./run_multiagent.sh race` | **Race (Default)** | Launches both ROS 2 multi-agent stack and AutoDRIVE Simulator together |
+| `./run_multiagent.sh nodes` | **ROS Nodes Only** | Runs WebSocket bridge and dual Pure Pursuit controllers |
+| `./run_multiagent.sh sim` | **Simulator Only** | Launches the AutoDRIVE Unity 3D simulator window |
+| `./run_multiagent.sh teleop` | **Interactive Drive** | Drive Car 1 or Car 2 manually via keyboard (`1`, `2`, `3`, `WASD`) |
+| `./run_multiagent.sh status` | **Live Telemetry** | Streams speeds, positions, headway distance, and collision status |
+| `./run_multiagent.sh laps` | **Lap Times** | Monitors lap completion times and dynamic pace escalation |
+| `./run_multiagent.sh clone` | **Scene Setup** | Prepares or restores the dual-car simulator scene |
+| `./run_multiagent.sh stop` | **Clean Exit** | Terminates all running simulator and ROS 2 background processes |
+
+---
+
+## 🌟 Key Architecture & Highlights
+
+```
+                          ┌───────────────────────────┐
+                          │ AutoDRIVE Simulator Unity │
+                          │ (Single 3D Physics World) │
+                          │  - f1tenth_1 (Pole Grid)  │
+                          │  - f1tenth_2 (P2 Grid)    │
+                          └─────────────▲─────────────┘
+                                        │ WebSocket (Port 4567)
+                                        │ Multiplexed Telemetry / Cmds
+                          ┌─────────────▼─────────────┐
+                          │   multiagent_bridge Node  │
+                          └──────┬─────────────┬──────┘
+             /autodrive/f1tenth_1│             │/autodrive/f1tenth_2
+                                 ▼             ▼
+       ┌───────────────────────────┐         ┌───────────────────────────┐
+       │   controller_f1tenth_1    │         │   controller_f1tenth_2    │
+       │ - Speed-Adaptive Pursuit  │         │ - Speed-Adaptive Pursuit  │
+       │ - Dynamic Pace Scaling    │         │ - Dynamic Pace Scaling    │
+       │ - V2V Safety Headway      │         │ - V2V Safety Headway      │
+       └───────────────────────────┘         └───────────────────────────┘
+```
 
 1. **Single 3D World Multi-Vehicle Racing**:
    - Both `f1tenth_1` (Leader / Pole) and `f1tenth_2` (Follower / P2) spawn on the Porto track starting grid in the same simulation window.
@@ -59,12 +109,25 @@ To stop all nodes and the simulator at any time:
 
 ```
 autodrive_ws/
-├── run_multiagent.sh           # Unified master runner script
+├── install.sh                  # ⚡ 1-Click Automated Installer
+├── env.sh                      # Standalone environment activator (source env.sh)
+├── run_multiagent.sh           # Unified master runner CLI
+├── requirements.txt            # Pinned Python dependencies
 ├── docs/
-│   └── AUTODRIVE_INSTALLATION_GUIDE.md  # Step-by-step setup manual
+│   ├── AUTODRIVE_INSTALLATION_GUIDE.md  # Detailed manual setup guide
+│   └── true_optimal_raceline.png        # Raceline verification visual
 ├── tools/
-│   ├── clone_two_cars.py       # Unity binary scene level0 dual-car cloner
-│   └── generate_true_porto_raceline.py  # 3D mesh extraction & QP raceline solver
+│   ├── clone_two_cars.py       # Portable Unity dual-car scene cloner
+│   └── generate_true_porto_raceline.py  # 3D mesh extraction & QP solver
+├── waypoints/
+│   ├── raw_path.csv            # Raw planned waypoints
+│   ├── smoothed_path.csv       # Douglas-Peucker + PCHIP smoothed waypoints
+│   └── path_overlay.png        # Waypoint trajectory overlay
+├── maps/
+│   ├── F1tenth_Map.yaml        # Standard 2D occupancy grid
+│   ├── F1tenth_Map.pgm
+│   ├── F1tenth_Map_walled.yaml # Walled map with virtual barrier inflation
+│   └── F1tenth_Map_walled.pgm
 ├── src/
 │   ├── autodrive_multiagent/   # Multi-agent bridge & optimal raceline controllers
 │   │   ├── autodrive_multiagent/
@@ -72,21 +135,16 @@ autodrive_ws/
 │   │   │   ├── agent_controller.py
 │   │   │   ├── ftg_core.py
 │   │   │   ├── race_manager.py
-│   │   │   ├── porto_optimal_raceline.npz
-│   │   │   └── porto_optimal_raceline.csv
+│   │   │   ├── teleop_multi.py
+│   │   │   └── porto_optimal_raceline.npz
 │   │   └── launch/
 │   │       └── multiagent_racing.launch.py
-│   └── autodrive_ros2/         # Official single-car AutoDRIVE package
-│       └── autodrive_f1tenth/  # Normal incoming/outgoing bridges
+│   ├── autodrive_ros2/         # Single-car AutoDRIVE Devkit package
+│   │   └── autodrive_f1tenth/  # Standard incoming/outgoing bridges
+│   ├── f1tenth-global-planner-autodrive/ # Dijkstra + PCHIP global planner
+│   └── f1tenth-gap-follow-autodrive/     # Follow-the-Gap local obstacle avoidance
 └── porto_optimal_raceline.npz  # Master raceline dataset
 ```
-
----
-
-## 📘 Documentation
-
-For the full, zero-to-racing installation guide with pinned dependency requirements (`numpy 1.26.4`, `socketio 4.2.0`), scene cloning, and troubleshooting, see:
-👉 [**`docs/AUTODRIVE_INSTALLATION_GUIDE.md`**](docs/AUTODRIVE_INSTALLATION_GUIDE.md)
 
 ---
 
@@ -94,7 +152,29 @@ For the full, zero-to-racing installation guide with pinned dependency requireme
 
 To monitor real-time race telemetry in a separate terminal:
 ```bash
-export ROS_DOMAIN_ID=7
-ros2 topic echo /autodrive/race_status
+source env.sh
+./run_multiagent.sh status
 ```
-Streams speeds, positions, inter-vehicle distance, and collision status in JSON format.
+
+Streams speeds, positions, inter-vehicle distance, and collision status in JSON format:
+```json
+{
+  "f1tenth_1": {"speed_mps": 2.45, "pos": [-2.10, 0.85]},
+  "f1tenth_2": {"speed_mps": 2.30, "pos": [-3.25, 0.78]},
+  "headway_dist_m": 1.15,
+  "collision": false
+}
+```
+
+---
+
+## 📘 Comprehensive Documentation
+
+For the full, step-by-step installation manual with troubleshooting, manual configuration steps, and parameter references, see:
+👉 [**`docs/AUTODRIVE_INSTALLATION_GUIDE.md`**](docs/AUTODRIVE_INSTALLATION_GUIDE.md)
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT and BSD Licenses. See individual package directories for license details.

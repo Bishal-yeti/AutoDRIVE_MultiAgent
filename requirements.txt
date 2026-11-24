@@ -1,0 +1,32 @@
+# ==============================================================================
+# AutoDRIVE Multi-Agent System - Pinned Python Dependencies
+# ==============================================================================
+# IMPORTANT: Strict version pinning is required for compatibility with
+# ROS 2 Humble C-bindings (cv_bridge) and AutoDRIVE Unity 3D Engine (Socket.IO v2).
+# ==============================================================================
+
+# Core scientific computing - MUST be < 2.0.0 for ROS 2 Humble cv_bridge compatibility
+numpy==1.26.4
+scipy>=1.10.0,<1.16.0
+matplotlib>=3.7.0,<3.11.0
+
+# Computer Vision & Image Processing
+pillow>=10.0.0
+opencv-contrib-python>=4.8.0,<4.12.0
+transforms3d>=0.4.0
+
+# WebSocket & Networking - STRICT Socket.IO v2 Protocol Compatibility with AutoDRIVE Simulator
+python-socketio==4.2.0
+python-engineio==3.13.0
+Flask==1.1.4
+Flask-SocketIO==4.1.0
+eventlet==0.33.3
+gevent>=21.12.0
+gevent-websocket>=0.10.1
+greenlet>=1.1.0
+
+# Unity Asset Extraction & Scene Manipulation (for tools/clone_two_cars.py)
+UnityPy>=1.20.0
+scikit-image>=0.20.0
+attrdict>=2.0.1
+PyYAML>=6.0

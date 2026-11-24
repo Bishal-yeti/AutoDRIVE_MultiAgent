@@ -1,4 +1,4 @@
-# 🏎️ AutoDRIVE Multi-Agent Autonomous Racing: Complete Step-by-Step Installation & Setup Guide
+# 🏎️ AutoDRIVE Multi-Agent Autonomous Racing: Complete Installation & Setup Guide
 
 ![ROS 2 Humble](https://img.shields.io/badge/ROS_2-HUMBLE-1e293b?style=for-the-badge&logo=ros&logoColor=white&labelColor=0f172a)
 ![Python 3.10](https://img.shields.io/badge/PYTHON-3.10-2563eb?style=for-the-badge&logo=python&logoColor=white&labelColor=1e293b)
@@ -12,15 +12,18 @@ This guide provides the complete, zero-to-racing installation procedure for depl
 ## 📑 Table of Contents
 
 1. [System Requirements & Architecture](#1-system-requirements--architecture)
-2. [Step 1: Install ROS 2 Humble & Build Dependencies](#step-1-install-ros-2-humble--build-dependencies)
-3. [Step 2: Clone Repository & Setup Workspace](#step-2-clone-repository--setup-workspace)
-4. [Step 3: Setup Python Environment & Pinned Dependencies](#step-3-setup-python-environment--pinned-dependencies)
-5. [Step 4: Build the ROS 2 Packages](#step-4-build-the-ros-2-packages)
-6. [Step 5: AutoDRIVE Simulator Setup & Scene Preparation](#step-5-autodrive-simulator-setup--scene-preparation)
-7. [Step 6: Running Multi-Agent Autonomous Racing](#step-6-running-multi-agent-autonomous-racing)
-8. [Step 7: Real-Time Telemetry & Monitoring](#step-7-real-time-telemetry--monitoring)
-9. [Step 8: Running the Single-Agent ("Normal") Bridge](#step-8-running-the-single-agent-normal-bridge)
-10. [Troubleshooting & Common Pitfalls](#10-troubleshooting--common-pitfalls)
+2. [⚡ Quick Install (Recommended: Automated 1-Script Setup)](#2--quick-install-recommended-automated-1-script-setup)
+3. [Manual Installation & Setup (Alternative)](#3-manual-installation--setup-alternative)
+   - [Step 1: Install ROS 2 Humble & Build Tools](#step-1-install-ros-2-humble--build-tools)
+   - [Step 2: Clone Workspace](#step-2-clone-workspace)
+   - [Step 3: Setup Python Environment & Pinned Dependencies](#step-3-setup-python-environment--pinned-dependencies)
+   - [Step 4: Build ROS 2 Packages](#step-4-build-ros-2-packages)
+4. [Simulator Setup & Dual-Car Scene Cloning](#4-simulator-setup--dual-car-scene-cloning)
+5. [Running Multi-Agent Autonomous Racing](#5-running-multi-agent-autonomous-racing)
+6. [Interactive Teleoperation](#6-interactive-teleoperation)
+7. [Real-Time Telemetry & Monitoring](#7-real-time-telemetry--monitoring)
+8. [Running Single-Agent ("Normal") Mode](#8-running-single-agent-normal-mode)
+9. [Troubleshooting & Common Pitfalls](#9-troubleshooting--common-pitfalls)
 
 ---
 
@@ -36,9 +39,35 @@ This guide provides the complete, zero-to-racing installation procedure for depl
 
 ---
 
-## Step 1: Install ROS 2 Humble & Build Dependencies
+## 2. ⚡ Quick Install (Recommended: Automated 1-Script Setup)
 
-If you already have ROS 2 Humble installed, skip to **Step 2**. Otherwise, install ROS 2 Humble and essential development tools:
+The repository provides an automated installation script `install.sh` that checks system dependencies, creates a Python virtual environment with pinned versions, builds all packages, and prepares the simulator scene.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Bishal-yeti/AutoDRIVE_MultiAgent.git autodrive_ws
+cd autodrive_ws
+
+# 2. Run the automated installer
+chmod +x install.sh
+./install.sh
+```
+
+Once installed, simply activate the environment and launch:
+```bash
+source env.sh
+./run_multiagent.sh race
+```
+
+---
+
+## 3. Manual Installation & Setup (Alternative)
+
+If you prefer to configure each component manually, follow the steps below:
+
+### Step 1: Install ROS 2 Humble & Build Tools
+
+Ensure your system has ROS 2 Humble and essential robotics dependencies:
 
 ```bash
 # 1. Ensure UTF-8 locale
@@ -47,12 +76,7 @@ sudo locale-gen en_US en_US.UTF-8
 sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 export LANG=en_US.UTF-8
 
-# 2. Add ROS 2 apt repository
-sudo apt install -y software-properties-common curl gnupg lsb-release
-sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(source /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-
-# 3. Install ROS 2 Humble Desktop & Robotics Libraries
+# 2. Install ROS 2 Humble & development libraries
 sudo apt update
 sudo apt install -y \
     ros-humble-desktop \
@@ -67,31 +91,16 @@ sudo apt install -y \
     libgl1-mesa-dri
 ```
 
----
+### Step 2: Clone Workspace
 
-## Step 2: Clone Repository & Setup Workspace
-
-Create a dedicated ROS 2 workspace (e.g. `autodrive_ws`):
+Clone the repository directly as your ROS 2 workspace:
 
 ```bash
-# 1. Create workspace directory structure
-mkdir -p ~/autodrive_ws/src
-cd ~/autodrive_ws/src
-
-# 2. Clone the repository
-git clone https://github.com/Bishal-yeti/F1Tenth-Repository.git
-
-# 3. Symlink / copy packages into your workspace
-cd ~/autodrive_ws/src
-ln -s F1Tenth-Repository/src/autodrive_multiagent .
-ln -s F1Tenth-Repository/src/autodrive_f1tenth .
-cp F1Tenth-Repository/run_multiagent.sh ~/autodrive_ws/
-chmod +x ~/autodrive_ws/run_multiagent.sh
+git clone https://github.com/Bishal-yeti/AutoDRIVE_MultiAgent.git autodrive_ws
+cd autodrive_ws
 ```
 
----
-
-## Step 3: Setup Python Environment & Pinned Dependencies
+### Step 3: Setup Python Environment & Pinned Dependencies
 
 > [!CAUTION]
 > **Strict Version Pinning is Required!**
@@ -107,34 +116,20 @@ python3 -m venv ~/autodrive_ws/venv --system-site-packages
 # 2. Activate virtual environment
 source ~/autodrive_ws/venv/bin/activate
 
-# 3. Install strictly pinned dependencies
+# 3. Install strictly pinned dependencies from requirements.txt
 pip install --upgrade pip setuptools wheel
-pip install \
-    "numpy==1.26.4" \
-    "python-socketio==4.2.0" \
-    "python-engineio==3.13.0" \
-    "gevent==26.9.0" \
-    "gevent-websocket==0.10.1" \
-    "UnityPy==1.25.4" \
-    "scipy==1.15.3" \
-    "scikit-image==0.25.2" \
-    "opencv-contrib-python==4.11.0.86" \
-    "transforms3d==0.4.2" \
-    "matplotlib==3.10.9" \
-    "Pillow==12.3.0"
+pip install -r requirements.txt
 ```
 
-Verify your numpy version does not exceed `1.x`:
+Verify your NumPy version:
 ```bash
 python3 -c "import numpy; print('NumPy version:', numpy.__version__)"
 # Expected output: NumPy version: 1.26.4
 ```
 
----
+### Step 4: Build ROS 2 Packages
 
-## Step 4: Build the ROS 2 Packages
-
-With your environment active, build the ROS 2 packages using `colcon`:
+With your virtual environment active, build the workspace using `colcon`:
 
 ```bash
 cd ~/autodrive_ws
@@ -143,8 +138,8 @@ cd ~/autodrive_ws
 source /opt/ros/humble/setup.bash
 export ROS_DOMAIN_ID=7
 
-# 2. Build the workspace
-colcon build --symlink-install --packages-select autodrive_multiagent autodrive_f1tenth
+# 2. Build all packages
+colcon build --symlink-install
 
 # 3. Source the workspace install setup
 source ~/autodrive_ws/install/setup.bash
@@ -152,9 +147,9 @@ source ~/autodrive_ws/install/setup.bash
 
 ---
 
-## Step 5: AutoDRIVE Simulator Setup & Scene Preparation
+## 4. Simulator Setup & Dual-Car Scene Cloning
 
-### 5.1 Download the Simulator
+### 4.1 Download the Simulator
 Download the standalone Linux simulator **AutoDRIVE Simulator 2024 Practice**:
 ```bash
 mkdir -p ~/Downloads
@@ -164,23 +159,30 @@ cd ~/Downloads
 chmod +x ~/Downloads/AutoDRIVE_Sim_2024_Practice/"AutoDRIVE Simulator.x86_64"
 ```
 
-### 5.2 Dual-Car Scene Cloning (`level0`)
-The stock simulator scene contains only one car (`f1tenth_1`). To spawn two physical vehicles in the exact same physics scene, run the automated cloner script:
+### 4.2 Dual-Car Scene Cloning (`level0`)
+The stock simulator scene contains only one car (`f1tenth_1`). To spawn two physical vehicles in the exact same physics scene, run the automated cloner tool:
 
 ```bash
-cd ~/autodrive_ws/src/F1Tenth-Repository
+cd ~/autodrive_ws
 python3 tools/clone_two_cars.py
 ```
-What this script does automatically:
+
+Options for `tools/clone_two_cars.py`:
+- `--sim-dir /path/to/AutoDRIVE_Sim_2024_Practice`: Specify custom simulator location
+- `--status`: Check if the current scene is single-car or dual-car
+- `--restore`: Revert scene back to original single-car mode
+
+What this tool does automatically:
 1. Backs up the original single-car scene to `Data/level0.original_single_car`.
 2. Clones all 2,399 GameObject components of `f1tenth_1` (Colliders, WheelColliders, Rigidbodies, and WebSocket keys) into `f1tenth_2`.
-3. Places both cars on the main straightaway starting grid:
+3. Places both cars on the Porto starting grid:
    - **Car 1 (`f1tenth_1`)**: Leader / Pole position $(-3.03, 0.01, 0.80)$
    - **Car 2 (`f1tenth_2`)**: Follower position $(-4.22, 0.01, 0.65)$
+4. Multiplexes bidirectional telemetry on port `4567`.
 
 ---
 
-## Step 6: Running Multi-Agent Autonomous Racing
+## 5. Running Multi-Agent Autonomous Racing
 
 ### Method A: One-Command Master Launcher (Recommended)
 
@@ -192,7 +194,7 @@ cd ~/autodrive_ws
 ```
 
 This single command:
-1. Checks and clears port `4567`.
+1. Validates and clears port `4567` if held by previous sessions.
 2. Starts the multiplexed WebSocket bridge and dual Pure Pursuit controllers in ROS 2.
 3. Launches the AutoDRIVE Simulator window connected to `DISPLAY=:0`.
 
@@ -209,11 +211,7 @@ If you prefer to run nodes in separate terminal tabs for debugging:
 
 #### **Terminal 1: ROS 2 Multi-Agent Stack**
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/autodrive_ws/install/setup.bash
-export ROS_DOMAIN_ID=7
-export PYTHONPATH="~/autodrive_ws/venv/lib/python3.10/site-packages:$PYTHONPATH"
-
+source ~/autodrive_ws/env.sh
 ros2 launch autodrive_multiagent multiagent_racing.launch.py
 ```
 
@@ -225,20 +223,37 @@ DISPLAY=:0 ./'AutoDRIVE Simulator.x86_64' -screen-width 1280 -screen-height 720 
 
 ---
 
-## Step 7: Real-Time Telemetry & Monitoring
+## 6. Interactive Teleoperation
+
+You can manually drive either or both vehicles using keyboard teleoperation:
+
+```bash
+source ~/autodrive_ws/env.sh
+./run_multiagent.sh teleop
+# or: ros2 run autodrive_multiagent teleop_multi
+```
+
+- Press `[1]` to select Vehicle 1 (`f1tenth_1`)
+- Press `[2]` to select Vehicle 2 (`f1tenth_2`)
+- Press `[3]` to control both simultaneously
+- Use `W`/`A`/`S`/`D` to throttle and steer
+- Press `[Q]` to center steer, `[E]` to coast, `[X]` for full stop
+
+---
+
+## 7. Real-Time Telemetry & Monitoring
 
 In a separate terminal, monitor real-time telemetry from both vehicles:
 
 ```bash
-source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID=7
+source ~/autodrive_ws/env.sh
 
 # Real-time position, speed, inter-vehicle headway, and collision status:
-ros2 topic echo /autodrive/race_status
+./run_multiagent.sh status
+# or: ros2 topic echo /autodrive/race_status
 
 # Individual car lap completions and dynamic pace scaling:
-ros2 topic echo /autodrive/f1tenth_1/lap_info
-ros2 topic echo /autodrive/f1tenth_2/lap_info
+./run_multiagent.sh laps
 ```
 
 ### Telemetry Topic Reference
@@ -250,24 +265,29 @@ ros2 topic echo /autodrive/f1tenth_2/lap_info
 | `/autodrive/f1tenth_2/lap_info` | `std_msgs/String` | Car 2 completed laps, lap time, current pace |
 | `/autodrive/f1tenth_1/lidar` | `sensor_msgs/LaserScan` | 1081-ray LiDAR data from Car 1 |
 | `/autodrive/f1tenth_2/lidar` | `sensor_msgs/LaserScan` | 1081-ray LiDAR data from Car 2 |
+| `/autodrive/f1tenth_1/throttle_command` | `std_msgs/Float32` | Car 1 throttle command $[-1.0, 1.0]$ |
+| `/autodrive/f1tenth_1/steering_command` | `std_msgs/Float32` | Car 1 steering command $[-1.0, 1.0]$ |
+| `/autodrive/f1tenth_2/throttle_command` | `std_msgs/Float32` | Car 2 throttle command $[-1.0, 1.0]$ |
+| `/autodrive/f1tenth_2/steering_command` | `std_msgs/Float32` | Car 2 steering command $[-1.0, 1.0]$ |
 
 ---
 
-## Step 8: Running the Single-Agent ("Normal") Bridge
+## 8. Running Single-Agent ("Normal") Mode
 
-To run the standard single-car AutoDRIVE configuration for solo time trials:
+To run standard single-car AutoDRIVE configurations for solo time trials:
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/autodrive_ws/install/setup.bash
-export ROS_DOMAIN_ID=7
+# 1. Restore single-car scene (if cloned)
+python3 tools/clone_two_cars.py --restore
 
+# 2. Launch single-agent bridge
+source ~/autodrive_ws/env.sh
 ros2 launch autodrive_f1tenth simulator_bringup_headless.launch.py
 ```
 
 ---
 
-## 10. Troubleshooting & Common Pitfalls
+## 9. Troubleshooting & Common Pitfalls
 
 ### 1. `AttributeError: _ARRAY_API not found` in `cv_bridge`
 - **Cause**: `numpy 2.x` was installed instead of `1.x`.
@@ -281,18 +301,20 @@ ros2 launch autodrive_f1tenth simulator_bringup_headless.launch.py
 - **Cause**: An old bridge process is still bound to the port.
 - **Fix**:
   ```bash
-  sudo fuser -k 4567/tcp || pkill -f multiagent_bridge
+  ./run_multiagent.sh stop
+  # or: sudo fuser -k 4567/tcp || pkill -f multiagent_bridge
   ```
 
 ### 3. Socket.IO Handshake Error / 400 Bad Request
 - **Cause**: Modern `python-socketio 5.x` is installed. Unity AutoDRIVE speaks Socket.IO v2.
 - **Fix**:
   ```bash
+  source ~/autodrive_ws/venv/bin/activate
   pip install "python-socketio==4.2.0" "python-engineio==3.13.0"
   ```
 
 ### 4. Simulator window opens as a black screen
-- **Cause**: OpenGL / Mesa hardware acceleration mismatch in WSL2 or VM.
+- **Cause**: OpenGL / Mesa hardware acceleration mismatch in WSL2 or virtual machine.
 - **Fix**:
   ```bash
   export MESA_LOADER_DRIVER_OVERRIDE=zink

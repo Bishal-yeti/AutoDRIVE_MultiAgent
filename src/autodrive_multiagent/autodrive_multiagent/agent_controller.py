@@ -41,6 +41,7 @@ class OptimalRacelineRacingNode(Node):
         self.declare_parameter('max_pace', 1.00)           # 100% optimal racing line limit
         self.declare_parameter('safe_headway_dist_m', 1.30)
         self.declare_parameter('emergency_dist_m', 0.65)
+        self.declare_parameter('raceline_file', '')
 
         self.veh_id = str(self.get_parameter('vehicle_id').value)
         self.opp_id = 'f1tenth_2' if self.veh_id == 'f1tenth_1' else 'f1tenth_1'
@@ -52,12 +53,26 @@ class OptimalRacelineRacingNode(Node):
         self.safe_headway_dist = float(self.get_parameter('safe_headway_dist_m').value)
         self.emergency_dist = float(self.get_parameter('emergency_dist_m').value)
 
-        # 1. Load Optimal Racing Line Waypoints
-        raceline_paths = [
-            os.path.join(os.path.dirname(__file__), 'porto_optimal_raceline.npz'),
-            '/home/ad/autodrive_ws/porto_optimal_raceline.npz',
-            '/home/ad/autodrive_ws/src/autodrive_multiagent/autodrive_multiagent/porto_optimal_raceline.npz'
-        ]
+        # 1. Load Optimal Racing Line Waypoints (Dynamic Path Discovery)
+        user_raceline = str(self.get_parameter('raceline_file').value)
+        pkg_dir = os.path.dirname(os.path.abspath(__file__))
+        ws_dir = os.path.abspath(os.path.join(pkg_dir, '..', '..', '..'))
+
+        raceline_paths = []
+        if user_raceline:
+            raceline_paths.append(user_raceline)
+        raceline_paths.extend([
+            os.path.join(pkg_dir, 'porto_optimal_raceline.npz'),
+            os.path.join(ws_dir, 'porto_optimal_raceline.npz'),
+            os.path.join(ws_dir, 'src', 'autodrive_multiagent', 'autodrive_multiagent', 'porto_optimal_raceline.npz'),
+            os.path.join(ws_dir, 'waypoints', 'porto_optimal_raceline.npz')
+        ])
+        try:
+            from ament_index_python.packages import get_package_share_directory
+            share_dir = get_package_share_directory('autodrive_multiagent')
+            raceline_paths.append(os.path.join(share_dir, 'porto_optimal_raceline.npz'))
+        except Exception:
+            pass
         raceline_loaded = False
         for p in raceline_paths:
             if os.path.exists(p):

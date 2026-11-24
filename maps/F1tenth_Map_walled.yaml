@@ -1,4 +1,4 @@
-image: map1.pgm
+image: F1tenth_Map_walled.pgm
 mode: trinary
 resolution: 0.05
 origin: [-3.66, -8.79, 0]
