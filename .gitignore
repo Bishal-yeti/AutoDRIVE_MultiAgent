@@ -1,0 +1,9 @@
+build/
+install/
+log/
+venv/
+*.tar.gz
+*.bundle
+__pycache__/
+*.pyc
+.vscode/
