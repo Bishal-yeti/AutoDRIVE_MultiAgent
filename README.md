@@ -12,6 +12,21 @@ Both physical 1/10-scale vehicles operate in the exact same 3D environment, comp
 
 ---
 
+> [!IMPORTANT]
+> ### 🚨 CRITICAL REQUIREMENT: `export ROS_DOMAIN_ID=7`
+> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network so nodes don't suffer from network interference or cross-talk.
+> ```bash
+> export ROS_DOMAIN_ID=7
+> ```
+> **Every single terminal** that interacts with the race (launchers, controllers, teleop, or topic monitors) **MUST** have `ROS_DOMAIN_ID=7` set!
+> 
+> *Tip: Running `source env.sh` exports this automatically.* Verify with:
+> ```bash
+> echo $ROS_DOMAIN_ID # Output: 7
+> ```
+
+---
+
 ## ⚡ 1-Command Automated Quick Start
 
 ### 1. Clone & Automated Install
@@ -114,6 +129,7 @@ autodrive_ws/
 ├── run_multiagent.sh           # Unified master runner CLI
 ├── requirements.txt            # Pinned Python dependencies
 ├── docs/
+│   ├── HOW_TO_SPAWN_SECOND_CAR.md       # 🏎️ Step-by-step dual-car spawn guide
 │   ├── AUTODRIVE_INSTALLATION_GUIDE.md  # Detailed manual setup guide
 │   └── true_optimal_raceline.png        # Raceline verification visual
 ├── tools/
@@ -170,8 +186,8 @@ Streams speeds, positions, inter-vehicle distance, and collision status in JSON 
 
 ## 📘 Comprehensive Documentation
 
-For the full, step-by-step installation manual with troubleshooting, manual configuration steps, and parameter references, see:
-👉 [**`docs/AUTODRIVE_INSTALLATION_GUIDE.md`**](docs/AUTODRIVE_INSTALLATION_GUIDE.md)
+- 🏎️ [**`docs/HOW_TO_SPAWN_SECOND_CAR.md`**](docs/HOW_TO_SPAWN_SECOND_CAR.md) — **Complete Step-by-Step Guide to Spawning the Second Car on the Map** (binary patch details, starting grid coordinates, verification, teleoperation, and restoration).
+- 🛠️ [**`docs/AUTODRIVE_INSTALLATION_GUIDE.md`**](docs/AUTODRIVE_INSTALLATION_GUIDE.md) — **Zero-to-Racing Installation & Setup Manual** (OS dependencies, virtualenv setup, troubleshooting, and topic dictionary).
 
 ---
 

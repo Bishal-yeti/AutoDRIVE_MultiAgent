@@ -236,6 +236,18 @@ def clone_cars(data_dir):
         f.write(saved_data)
 
     print(f"✅ Successfully wrote multi-agent scene to {level0} ({len(saved_data)} bytes)!")
+    print("\n" + "=" * 70)
+    print("  🏁 Dual-Car Multi-Agent Scene Ready for AutoDRIVE Simulator!")
+    print("=" * 70)
+    print("  🚨 IMPORTANT: Ensure ROS_DOMAIN_ID is set in every terminal:")
+    print("      export ROS_DOMAIN_ID=7    (or simply: source env.sh)")
+    print("")
+    print("  To launch multi-agent racing:")
+    print("      ./run_multiagent.sh race")
+    print("")
+    print("  To teleoperate vehicles manually:")
+    print("      ./run_multiagent.sh teleop")
+    print("=" * 70 + "\n")
 
 def main():
     parser = argparse.ArgumentParser(description="AutoDRIVE Dual-Car Multi-Agent Scene Cloner")

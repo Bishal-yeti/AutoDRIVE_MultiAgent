@@ -37,6 +37,14 @@ This guide provides the complete, zero-to-racing installation procedure for depl
   - `4567`: WebSocket port (AutoDRIVE Simulator ↔ ROS 2 Bridge communication)
   - `ROS_DOMAIN_ID=7`: Dedicated ROS 2 isolated DDS domain
 
+> [!IMPORTANT]
+> ### 🚨 CRITICAL MARKER: `export ROS_DOMAIN_ID=7`
+> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network. To ensure multi-agent racing communication is isolated and free from network interference:
+> ```bash
+> export ROS_DOMAIN_ID=7
+> ```
+> **Every terminal** interacting with the simulator or ROS 2 nodes must have this set (or simply run `source env.sh`). Verify with `echo $ROS_DOMAIN_ID`.
+
 ---
 
 ## 2. ⚡ Quick Install (Recommended: Automated 1-Script Setup)
@@ -166,6 +174,9 @@ The stock simulator scene contains only one car (`f1tenth_1`). To spawn two phys
 cd ~/autodrive_ws
 python3 tools/clone_two_cars.py
 ```
+
+> [!TIP]
+> 👉 **For the complete, in-depth step-by-step walkthrough, starting grid parameters, and troubleshooting, read the dedicated guide: [docs/HOW_TO_SPAWN_SECOND_CAR.md](HOW_TO_SPAWN_SECOND_CAR.md)**.
 
 Options for `tools/clone_two_cars.py`:
 - `--sim-dir /path/to/AutoDRIVE_Sim_2024_Practice`: Specify custom simulator location

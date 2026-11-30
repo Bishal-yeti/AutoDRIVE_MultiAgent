@@ -16,12 +16,15 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    default_map = os.path.expanduser('~/autodrive_ws/maps/F1tenth_Map.yaml')
+    default_map = os.path.expanduser('~/autodrive_ws/maps/F1tenth_Map_walled.yaml')
     default_dir = os.path.expanduser('~/autodrive_ws/waypoints')
+    default_rviz = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', 'rviz', 'path_comparison.rviz')
 
     return LaunchDescription([
         DeclareLaunchArgument('map_yaml', default_value=default_map),
         DeclareLaunchArgument('waypoints_dir', default_value=default_dir),
+        DeclareLaunchArgument('rviz_config', default_value=default_rviz),
         Node(package='nav2_map_server', executable='map_server',
              name='map_server', output='screen',
              parameters=[{'yaml_filename': LaunchConfiguration('map_yaml')}]),
@@ -34,5 +37,6 @@ def generate_launch_description():
              parameters=[{'waypoints_dir': LaunchConfiguration('waypoints_dir'),
                           'frame_id': 'map'}]),
         Node(package='rviz2', executable='rviz2', name='rviz2',
-             output='screen'),
+             output='screen',
+             arguments=['-d', LaunchConfiguration('rviz_config')]),
     ])
