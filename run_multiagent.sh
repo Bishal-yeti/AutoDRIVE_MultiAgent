@@ -12,10 +12,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${SCRIPT_DIR}"
 
 # 1. Environment Setup
+USER_SET_DOMAIN=false
+if [ -n "$ROS_DOMAIN_ID" ]; then
+    USER_SET_DOMAIN=true
+fi
+
 if [ -f "${SCRIPT_DIR}/env.sh" ]; then
     source "${SCRIPT_DIR}/env.sh" >/dev/null 2>&1
 else
-    export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-7}
+    if [ -z "$ROS_DOMAIN_ID" ]; then
+        export ROS_DOMAIN_ID=7
+    fi
     if [ -f "/opt/ros/humble/setup.bash" ]; then
         source /opt/ros/humble/setup.bash
     fi
@@ -53,7 +60,13 @@ print_header() {
     echo "       🏁 AutoDRIVE Multi-Agent Autonomous Racing System 🏁           "
     echo "======================================================================"
     echo "  Workspace     : ${SCRIPT_DIR}"
-    echo "  ROS_DOMAIN_ID : ${ROS_DOMAIN_ID:-7}"
+    if [ "$USER_SET_DOMAIN" = true ]; then
+        echo "  ROS_DOMAIN_ID : ${ROS_DOMAIN_ID} (Custom User ID)"
+    else
+        echo "  ROS_DOMAIN_ID : ${ROS_DOMAIN_ID} [DEFAULT FALLBACK]"
+        echo "  ⚠️  TIP: Set your OWN unique ID to prevent shared lab network cross-talk:"
+        echo "      export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>   (valid range: 0-101)"
+    fi
     echo "  WebSocket Port: 4567 (Multiplexed dual-car telemetry & control)"
     echo "  Raceline      : Global Minimum Curvature QP (30.95m Porto Track)"
     echo "  Vehicles      : f1tenth_1 (Leader/Pole) & f1tenth_2 (Follower/P2)"

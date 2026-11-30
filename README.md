@@ -13,17 +13,12 @@ Both physical 1/10-scale vehicles operate in the exact same 3D environment, comp
 ---
 
 > [!IMPORTANT]
-> ### 🚨 CRITICAL REQUIREMENT: `export ROS_DOMAIN_ID=7`
-> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network so nodes don't suffer from network interference or cross-talk.
+> ### 🚨 CRITICAL REQUIREMENT: SET YOUR OWN UNIQUE `ROS_DOMAIN_ID`
+> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network. **Do not use a default shared ID on a public/lab Wi-Fi network**, as multiple users will cross-talk and send steering/throttle commands to each other's vehicles!
 > ```bash
-> export ROS_DOMAIN_ID=7
+> export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>   # Choose any integer between 0 and 101 (e.g. 42)
 > ```
-> **Every single terminal** that interacts with the race (launchers, controllers, teleop, or topic monitors) **MUST** have `ROS_DOMAIN_ID=7` set!
-> 
-> *Tip: Running `source env.sh` exports this automatically.* Verify with:
-> ```bash
-> echo $ROS_DOMAIN_ID # Output: 7
-> ```
+> **Every single terminal** that interacts with the race (launchers, controllers, teleop, or topic monitors) **MUST** have the same `ROS_DOMAIN_ID` set! Verify with `echo $ROS_DOMAIN_ID`.
 
 ---
 

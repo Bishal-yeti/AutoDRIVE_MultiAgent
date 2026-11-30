@@ -35,15 +35,15 @@ This guide provides the complete, zero-to-racing installation procedure for depl
 - **Hardware**: Dedicated GPU (NVIDIA/AMD/Intel) recommended for running the Unity 3D simulator window smoothly at 60 FPS.
 - **Port Allocation**:
   - `4567`: WebSocket port (AutoDRIVE Simulator ↔ ROS 2 Bridge communication)
-  - `ROS_DOMAIN_ID=7`: Dedicated ROS 2 isolated DDS domain
+  - `ROS_DOMAIN_ID`: Dedicated ROS 2 isolated DDS domain (user-chosen, 0-101)
 
 > [!IMPORTANT]
-> ### 🚨 CRITICAL MARKER: `export ROS_DOMAIN_ID=7`
-> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network. To ensure multi-agent racing communication is isolated and free from network interference:
+> ### 🚨 CRITICAL MARKER: CHOOSE YOUR OWN UNIQUE `ROS_DOMAIN_ID`
+> In ROS 2, `ROS_DOMAIN_ID` partitions the DDS network. **Avoid using a default ID in shared lab/classroom networks** to prevent interference and cross-talk between different users' vehicles.
 > ```bash
-> export ROS_DOMAIN_ID=7
+> export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>   # Choose any integer between 0 and 101 (e.g. 42)
 > ```
-> **Every terminal** interacting with the simulator or ROS 2 nodes must have this set (or simply run `source env.sh`). Verify with `echo $ROS_DOMAIN_ID`.
+> **Every terminal** interacting with the simulator or ROS 2 nodes must have the exact same ID set! Verify with `echo $ROS_DOMAIN_ID`.
 
 ---
 

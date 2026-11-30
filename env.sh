@@ -24,8 +24,18 @@ if [ -f "${SCRIPT_DIR}/venv/bin/activate" ]; then
     source "${SCRIPT_DIR}/venv/bin/activate"
 fi
 
-# 4. Set ROS 2 Domain ID (Default: 7 for isolated multi-agent communication)
-export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-7}
+# 4. Check and configure ROS 2 Domain ID
+if [ -z "$ROS_DOMAIN_ID" ]; then
+    echo "======================================================================"
+    echo "  ⚠️  [REMINDER] ROS_DOMAIN_ID is not set in this terminal!"
+    echo "  In shared lab, classroom, or office Wi-Fi / Ethernet networks,"
+    echo "  every user MUST choose and export their OWN unique domain ID (0-101)"
+    echo "  to prevent control cross-talk and telemetry interference between cars:"
+    echo "      export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>   (e.g. export ROS_DOMAIN_ID=42)"
+    echo "  (Temporarily falling back to default ID: 7 for this session)"
+    echo "======================================================================"
+    export ROS_DOMAIN_ID=7
+fi
 
 # 5. Auto-discover AutoDRIVE Simulator path
 if [ -z "$AUTODRIVE_SIM_PATH" ]; then

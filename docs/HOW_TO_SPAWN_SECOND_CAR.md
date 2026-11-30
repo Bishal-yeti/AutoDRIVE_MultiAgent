@@ -12,26 +12,31 @@ Both vehicles share the same physical 3D world with full collision physics, indi
 ---
 
 > [!IMPORTANT]
-> ### 🚨 CRITICAL REQUIREMENT: EXPORT `ROS_DOMAIN_ID`
+> ### 🚨 CRITICAL NETWORK REQUIREMENT: SET YOUR OWN UNIQUE `ROS_DOMAIN_ID`
 > 
 > ```bash
-> export ROS_DOMAIN_ID=7
+> export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>
 > ```
 > 
-> **Why is this mandatory?**
-> - ROS 2 uses DDS (Data Distribution Service) discovery. All nodes sharing the same `ROS_DOMAIN_ID` communicate with each other.
-> - Setting `export ROS_DOMAIN_ID=7` isolates your multi-agent racing session from other ROS 2 traffic on your local network, preventing cross-talk and missed telemetry packets.
-> - **Every single terminal** that interacts with the race (launchers, controllers, teleop, or topic monitors) **MUST** have `ROS_DOMAIN_ID=7` set!
+> **⚠️ DO NOT RELY ON A DEFAULT OR SHARED DOMAIN ID!**
+> - In ROS 2, nodes automatically discover each other across the entire local network (LAN / Wi-Fi) via DDS multicast.
+> - **If multiple students or colleagues in the same lab or classroom share the same domain ID, your vehicles will cross-talk!** Your controller will inadvertently send throttle/steering commands to another user's car, and your bridge will receive another user's LiDAR and pose telemetry, causing erratic control, phantom collisions, and packet loss.
+> - **Each user MUST choose and export their OWN unique integer between `0` and `101`** (e.g., student ID digits, team number, or assigned station ID):
+>   ```bash
+>   export ROS_DOMAIN_ID=42   # Example: replace 42 with your own unique ID
+>   ```
+> - **Every single terminal** that interacts with your race session (launchers, controllers, teleop, or topic monitors) **MUST** export the exact same ID!
 > 
-> **Quick shortcut**: Sourcing the workspace helper sets this automatically:
+> **Pro Tip — Set it permanently in your `~/.bashrc`**:
 > ```bash
-> source env.sh
+> echo "export ROS_DOMAIN_ID=42" >> ~/.bashrc   # Choose your unique number (0-101)
+> source ~/.bashrc
 > ```
 > 
 > **Verify your domain ID**:
 > ```bash
 > echo $ROS_DOMAIN_ID
-> # Output must be: 7
+> # Output must be your chosen ID (e.g. 42)
 > ```
 
 ---
@@ -131,7 +136,7 @@ source env.sh
 ```
 
 > [!TIP]
-> `source env.sh` automatically exports `ROS_DOMAIN_ID=7`, activates `venv`, and sources ROS 2 Humble.
+> `source env.sh` activates `venv`, sources ROS 2 Humble, and checks `ROS_DOMAIN_ID`. Remember to export your own unique ID: `export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>`.
 
 ---
 
@@ -181,7 +186,7 @@ If it displays **`Dual-Car Multi-Agent (2 vehicles)`**, the second car is succes
 Once the scene is cloned, launch both cars using any of the methods below.
 
 > [!IMPORTANT]
-> Always verify that your terminal has `export ROS_DOMAIN_ID=7` before launching!
+> Always verify that your terminal has your unique `export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>` set before launching!
 
 ### Method A: 1-Command Master Launcher (Race Mode)
 
@@ -243,7 +248,7 @@ If debugging individual ROS 2 nodes:
 source /opt/ros/humble/setup.bash
 source ~/autodrive_ws/install/setup.bash
 source ~/autodrive_ws/venv/bin/activate
-export ROS_DOMAIN_ID=7
+export ROS_DOMAIN_ID=42   # Use your chosen unique domain ID
 
 ros2 launch autodrive_multiagent multiagent_racing.launch.py
 ```
@@ -321,10 +326,10 @@ This restores `Data/level0` from `Data/level0.original_single_car`.
 - **Fix**: Run `python3 tools/clone_two_cars.py --status` to inspect the active scene. Ensure the simulator path matches where you run the simulator binary from.
 
 ### 2. No telemetry received or nodes cannot see each other
-- **Cause**: Mismatched or missing `ROS_DOMAIN_ID`.
+- **Cause**: Mismatched or missing `ROS_DOMAIN_ID` between terminals, or colliding with someone else's default ID.
 - **Fix**:
   ```bash
-  export ROS_DOMAIN_ID=7
+  export ROS_DOMAIN_ID=<YOUR_UNIQUE_ID>   # e.g. export ROS_DOMAIN_ID=42
   ```
   Check: `echo $ROS_DOMAIN_ID`. It must match across all running terminal tabs!
 
