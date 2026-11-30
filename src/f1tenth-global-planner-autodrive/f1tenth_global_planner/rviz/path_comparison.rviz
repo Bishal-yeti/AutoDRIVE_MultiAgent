@@ -142,7 +142,7 @@ Visualization Manager:
     Current:
       Class: rviz_default_plugins/TopDownOrtho
       Name: Current View
-      Scale: 55
+      Scale: 38
       Target Frame: map
       Value: TopDownOrtho (rviz_default_plugins)
       X: -0.6
