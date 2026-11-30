@@ -61,10 +61,14 @@ if [ ! -f "$ROS_SETUP" ]; then
     echo "Please ensure ROS 2 Humble is installed on your system."
     echo "Guide: https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html"
     echo ""
-    read -p "Do you want to continue without sourcing ROS 2 Humble right now? [y/N] " -n 1 -r
-    echo ""
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        exit 1
+    if [ -t 0 ]; then
+        read -p "Do you want to continue without sourcing ROS 2 Humble right now? [y/N] " -n 1 -r
+        echo ""
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            exit 1
+        fi
+    else
+        print_warning "Non-interactive shell: continuing without sourcing ${ROS_SETUP}."
     fi
 else
     print_success "ROS 2 Humble installation detected at ${ROS_SETUP}"
@@ -81,7 +85,7 @@ SYSTEM_PKGS=(
     "python3-pip"
     "python3-venv"
     "git"
-    "libgl1-mesa-glx"
+    "libgl1"
     "libgl1-mesa-dri"
     "ros-humble-ackermann-msgs"
     "ros-humble-cv-bridge"
@@ -91,19 +95,24 @@ SYSTEM_PKGS=(
 MISSING_PKGS=()
 for pkg in "${SYSTEM_PKGS[@]}"; do
     if ! dpkg -s "$pkg" >/dev/null 2>&1; then
+        if [[ "$pkg" == "libgl1" ]] && dpkg -s "libgl1-mesa-glx" >/dev/null 2>&1; then
+            continue
+        fi
         MISSING_PKGS+=("$pkg")
     fi
 done
 
 if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
     echo "Missing system packages: ${MISSING_PKGS[*]}"
-    if command -v sudo >/dev/null 2>&1; then
-        echo "Installing missing system packages via apt (requires sudo)..."
-        sudo apt-get update
-        sudo apt-get install -y "${MISSING_PKGS[@]}" || print_warning "Some apt packages could not be installed automatically. Please verify."
+    if [ "$EUID" -eq 0 ]; then
+        apt-get update && apt-get install -y "${MISSING_PKGS[@]}"
+    elif sudo -n true 2>/dev/null; then
+        sudo apt-get update && sudo apt-get install -y "${MISSING_PKGS[@]}"
     else
-        print_warning "sudo not available. Please ensure the following packages are installed:"
-        echo "  ${MISSING_PKGS[*]}"
+        print_warning "Missing packages detected, but sudo password is required."
+        echo "  Please run this command manually if any packages fail to load:"
+        echo "    sudo apt-get update && sudo apt-get install -y ${MISSING_PKGS[*]}"
+        echo "  Continuing installation with existing environment..."
     fi
 else
     print_success "All required system dependencies are installed."
@@ -119,6 +128,7 @@ if [ ! -d "$VENV_DIR" ]; then
     echo "Creating virtual environment with --system-site-packages at ${VENV_DIR}..."
     python3 -m venv --system-site-packages "$VENV_DIR"
 fi
+touch "${VENV_DIR}/COLCON_IGNORE"
 
 # Activate venv
 source "${VENV_DIR}/bin/activate"
@@ -151,9 +161,9 @@ if [ -f "$ROS_SETUP" ]; then
 fi
 source "${VENV_DIR}/bin/activate"
 
-# Clean build of packages
-echo "Running colcon build --symlink-install..."
-colcon build --symlink-install
+# Clean build of packages strictly from src/
+echo "Running colcon build --base-paths src --symlink-install..."
+colcon build --base-paths src --symlink-install
 
 print_success "Workspace build complete!"
 
